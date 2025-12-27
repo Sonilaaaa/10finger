@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FingerSprint</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#111;
+  color:#eee;
+  font-family:Arial, Helvetica, sans-serif;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  height:100vh;
+}
+h1{
+  margin-bottom:20px;
+}
+#text{
+  font-size:24px;
+  background:#1c1c1c;
+  padding:20px;
+  border-radius:8px;
+  max-width:700px;
+  width:90%;
+  line-height:1.6;
+  user-select:none;
+}
+#text span.correct{color:#4caf50}
+#text span.wrong{color:#f44336}
+input{
+  margin-top:20px;
+  padding:12px;
+  font-size:22px;
+  width:90%;
+  max-width:700px;
+  border-radius:6px;
+  border:none;
+  outline:none;
+}
+#stats{
+  margin-top:15px;
+  font-size:18px;
+  opacity:0.9;
+}
+</style>
+</head>
+
+<body>
+
+<h1>FingerSprint</h1>
+
+<div id="text"></div>
+
+<input id="input" placeholder="Tippe hier…" autofocus>
+
+<div id="stats">WPM: 0 | Accuracy: 100%</div>
+
+<script>
+const texts=[
+  "fingersprint macht dich schneller",
+  "ueben bringt echte fortschritte",
+  "tippen ohne hinzuschauen",
+  "konzentration durch wiederholung"
+];
+
+let text="";
+let startTime=null;
+
+const textDiv=document.getElementById("text");
+const input=document.getElementById("input");
+const stats=document.getElementById("stats");
+
+function newText(){
+  text=texts[Math.floor(Math.random()*texts.length)];
+  textDiv.innerHTML=[...text].map(c=>`<span>${c}</span>`).join("");
+  input.value="";
+  startTime=null;
+}
+newText();
+
+input.addEventListener("input",()=>{
+  if(!startTime) startTime=Date.now();
+  const value=input.value;
+  const spans=textDiv.querySelectorAll("span");
+
+  let correct=0;
+  spans.forEach((s,i)=>{
+    s.className="";
+    if(value[i]==null) return;
+    if(value[i]===s.textContent){
+      s.className="correct";
+      correct++;
+    }else{
+      s.className="wrong";
+    }
+  });
+
+  const minutes=(Date.now()-startTime)/60000;
+  const wpm=Math.round((value.length/5)/minutes||0);
+  const acc=value.length?Math.round((correct/value.length)*100):100;
+
+  stats.textContent=`WPM: ${wpm} | Accuracy: ${acc}%`;
+
+  if(value===text){
+    setTimeout(newText,500);
+  }
+});
+</script>
+
+</body>
+</html>
